@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>景美英語單字本</title>
+<style>
+@font-face{font-family:Fredoka;src:url(../../fonts/f.woff2) format('woff2');font-weight:300 700}@font-face{font-family:Huninn;src:url(../../fonts/h.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#3B2418;--teal:#3E9E9A}
+body{font-family:Huninn,"PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);
+  background:#FBF4E6 radial-gradient(#EADCC3 1px,transparent 1.2px) 0 0/16px 16px;min-height:100vh;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 110px}
+.top{display:flex;justify-content:space-between;font-size:16px;color:#8A7362;margin-bottom:10px}
+.top b{font-family:Fredoka;font-weight:600;color:var(--c);font-size:17px}
+h1{font-family:Fredoka;font-weight:600;font-size:34px;line-height:1.1}
+h1 span{color:var(--c)}
+.sub{font-size:19px;color:#6B5444;margin:4px 0 12px}
+.legend{display:flex;gap:16px;font-size:16px;color:#6B5444}
+.legend i{font-style:normal;display:flex;align-items:center;gap:6px}
+.legend i::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c)}
+.legend i.r::before{background:var(--teal)}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;padding:12px 0;background:linear-gradient(#FBF4E6 80%,transparent)}
+.btn{flex:1;font:inherit;font-size:20px;border:0;border-radius:18px;padding:14px 10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.play{background:var(--c);color:#fff}
+.speed{background:#fff;color:var(--ink);border:2px solid #EAD9BF;flex:.75}
+.speed.slow{background:#FFF1C9;border-color:#F2C14E}
+.btn svg{width:24px;height:24px}
+.list{display:grid;gap:18px;margin-top:8px}
+.card{position:relative;display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;padding:16px 14px 16px 14px;
+  border:2px solid #EAD9BF;box-shadow:0 4px 0 #EAD9BF;cursor:pointer;transition:transform .15s,border-color .15s}
+.card.on{border-color:var(--c);transform:scale(1.02);box-shadow:0 4px 0 var(--c)}
+.num{position:absolute;top:-12px;left:-8px;width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;
+  font-family:Fredoka;font-weight:600;font-size:22px;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.pic{width:100px;height:100px;flex:none;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.pic svg{width:86px;height:86px}
+.card.on .pic svg{animation:bob .45s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-5px) rotate(-3deg)}}
+.txt{flex:1;min-width:0}
+.glyph svg{display:block;height:46px;width:auto;max-width:100%;overflow:visible}
+.zh{font-size:20px;color:#6B5444;margin-top:4px}
+.badge{position:absolute;top:-11px;right:14px;font-size:14px;color:#fff;border-radius:12px;padding:2px 10px;border:2px solid #fff}
+.b-spell{background:var(--c)} .b-read{background:var(--teal)}
+.letters{margin-top:10px;font:inherit;font-size:16px;border:2px dashed var(--c);color:var(--c);background:#fff;border-radius:12px;padding:6px 12px;cursor:pointer}
+.spell-show{font-family:Fredoka;font-weight:600;font-size:26px;letter-spacing:.14em;color:var(--c);margin-top:6px;min-height:0}
+.spell-show u{text-decoration:none;background:#FFE08A;border-radius:6px;padding:0 3px}
+.spk{width:44px;height:44px;flex:none;border-radius:50%;background:var(--soft);color:var(--c);display:grid;place-items:center}
+.spk svg{width:24px;height:24px}
+.note{margin-top:24px;font-size:16px;color:#8A7362;line-height:1.7}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.nav a{flex:1;text-align:center;background:#fff;border:2px solid #EAD9BF;border-radius:14px;padding:12px 6px;font-size:17px;color:var(--ink);text-decoration:none}
+.pic img{width:88px;height:88px;object-fit:contain}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span>景美英語單字本</span><b id="gp"></b></div>
+  <h1 id="title"></h1>
+  <div class="sub" id="sub"></div>
+  <div class="legend"><i>拼：會念也會寫</i><i class="r">讀：看得懂、念得出</i></div>
+  <div class="bar">
+    <button class="btn play" id="all"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg><span>全部播放</span></button>
+    <button class="btn speed" id="spd">🐢 慢速</button>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="nav"><a id="prev">← 上一頁</a><a href="../">目錄</a><a id="next">下一頁 →</a></div>
+  <p class="note">點字卡聽發音；「全部播放」會依序念出頁數、主題和每個編號的單字，每個字念兩次，跟著念念看！</p>
+</div>
+<script>
+const D = {"grade": 4, "page": 21, "title_en": "Other Verbs (3/3)", "title_zh": "其他動詞", "color": "#C0605A", "soft": "#F5E6E5", "intro": "intro/g4-21.mp3", "intro_text": "Page twenty-one. Other Verbs.", "items": [{"n": 1, "w": "take", "zh": "拿取；搭乘", "spell": true, "pic": "<img src=\"../../img/take.png\" alt=\"\">", "glyph": "<svg class=\"\" viewBox=\"-3 -1.5 52.0 33\" data-w=\"52.00\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"#C0605A\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path transform=\"translate(0.00 0)\" d=\"M2.8 3 V17.4 C2.8 19.2 3.8 20 5.3 20 C6.3 20 7.1 19.7 7.8 19.2 M0 10 H7\"/><path transform=\"translate(11.00 0)\" d=\"M10 15 A5 5 0 1 0 0 15 A5 5 0 1 0 10 15 M10 10 V20\"/><path transform=\"translate(24.20 0)\" d=\"M0 0 V20 M8.2 10 L0 16.2 M2.8 14.1 L8.6 20\"/><path transform=\"translate(36.00 0)\" d=\"M0.2 15 H10 A5 5 0 1 0 9.33 17.5\"/></g></svg>", "say": "take", "num": "num/01.mp3", "file": "word/take.mp3"}, {"n": 2, "w": "teach", "zh": "教學", "spell": false, "pic": "<img src=\"../../img/teach.png\" alt=\"\">", "glyph": "<svg class=\"\" viewBox=\"-3 -1.5 66.0 33\" data-w=\"66.00\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"#3B2418\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path transform=\"translate(0.00 0)\" d=\"M2.8 3 V17.4 C2.8 19.2 3.8 20 5.3 20 C6.3 20 7.1 19.7 7.8 19.2 M0 10 H7\"/><path transform=\"translate(11.00 0)\" d=\"M0.2 15 H10 A5 5 0 1 0 9.33 17.5\"/><path transform=\"translate(24.20 0)\" d=\"M10 15 A5 5 0 1 0 0 15 A5 5 0 1 0 10 15 M10 10 V20\"/><path transform=\"translate(37.40 0)\" d=\"M8.83 11.79 A5 5 0 1 0 8.83 18.21\"/><path transform=\"translate(50.00 0)\" d=\"M0 0 V20 M0 14 C0 11.3 2 10 5 10 C8 10 10 11.5 10 14 V20\"/></g></svg>", "say": "teach", "num": "num/02.mp3", "file": "word/teach.mp3"}, {"n": 3, "w": "use", "zh": "使用", "spell": true, "pic": "<img src=\"../../img/use.png\" alt=\"\">", "glyph": "<svg class=\"\" viewBox=\"-3 -1.5 41.599999999999994 33\" data-w=\"41.60\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"#C0605A\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path transform=\"translate(0.00 0)\" d=\"M0 10 V16 C0 18.6 2 20 5 20 C8 20 10 18.6 10 16 M10 10 V20\"/><path transform=\"translate(13.20 0)\" d=\"M8.6 11.6 C7.7 10.5 6.4 10 4.8 10 C2.5 10 1 11.1 1 12.6 C1 14.1 2.4 14.7 4.7 15.1 C7.5 15.5 9.2 16.2 9.2 17.6 C9.2 19.1 7.4 20 4.9 20 C3 20 1.4 19.4 0.4 18.3\"/><path transform=\"translate(25.60 0)\" d=\"M0.2 15 H10 A5 5 0 1 0 9.33 17.5\"/></g></svg>", "say": "use", "num": "num/03.mp3", "file": "word/use.mp3"}, {"n": 4, "w": "wait", "zh": "等待", "spell": true, "pic": "<img src=\"../../img/wait.png\" alt=\"\">", "glyph": "<svg class=\"\" viewBox=\"-3 -1.5 47.4 33\" data-w=\"47.40\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"#C0605A\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path transform=\"translate(0.00 0)\" d=\"M0 10 L3.5 20 L7 11 L10.5 20 L14 10\"/><path transform=\"translate(17.20 0)\" d=\"M10 15 A5 5 0 1 0 0 15 A5 5 0 1 0 10 15 M10 10 V20\"/><path transform=\"translate(30.40 0)\" d=\"M0 10 V20 M0 5.6 V5.65\"/><path transform=\"translate(33.60 0)\" d=\"M2.8 3 V17.4 C2.8 19.2 3.8 20 5.3 20 C6.3 20 7.1 19.7 7.8 19.2 M0 10 H7\"/></g></svg>", "say": "wait", "num": "num/04.mp3", "file": "word/wait.mp3"}, {"n": 5, "w": "work", "zh": "工作", "spell": true, "pic": "<img src=\"../../img/work.png\" alt=\"\">", "glyph": "<svg class=\"\" viewBox=\"-3 -1.5 55.599999999999994 33\" data-w=\"55.60\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"#C0605A\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path transform=\"translate(0.00 0)\" d=\"M0 10 L3.5 20 L7 11 L10.5 20 L14 10\"/><path transform=\"translate(17.20 0)\" d=\"M10 15 A5 5 0 1 0 0 15 A5 5 0 1 0 10 15\"/><path transform=\"translate(30.40 0)\" d=\"M0 10 V20 M0 14 C0 11.5 2 10 4.5 10 C5.8 10 6.8 10.4 7.4 11\"/><path transform=\"translate(41.00 0)\" d=\"M0 0 V20 M8.2 10 L0 16.2 M2.8 14.1 L8.6 20\"/></g></svg>", "say": "work", "num": "num/05.mp3", "file": "word/work.mp3"}, {"n": 6, "w": "do (do, does)", "zh": "做；也可作助動詞", "spell": true, "pic": "<img src=\"../../img/do-do-does.png\" alt=\"\">", "glyph": "<svg class=\"\" viewBox=\"-3 -1.5 140.20000000000002 33\" data-w=\"140.20\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"#C0605A\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path transform=\"translate(0.00 0)\" d=\"M10 15 A5 5 0 1 0 0 15 A5 5 0 1 0 10 15 M10 0 V20\"/><path transform=\"translate(13.20 0)\" d=\"M10 15 A5 5 0 1 0 0 15 A5 5 0 1 0 10 15\"/><path transform=\"translate(33.40 0)\" d=\"M4 0 C1.3 4 0 8 0 12.5 C0 17 1.3 21 4 25\"/><path transform=\"translate(40.60 0)\" d=\"M10 15 A5 5 0 1 0 0 15 A5 5 0 1 0 10 15 M10 0 V20\"/><path transform=\"translate(53.80 0)\" d=\"M10 15 A5 5 0 1 0 0 15 A5 5 0 1 0 10 15\"/><path transform=\"translate(67.00 0)\" d=\"M1 19.6 L0 23.4\"/><path transform=\"translate(78.20 0)\" d=\"M10 15 A5 5 0 1 0 0 15 A5 5 0 1 0 10 15 M10 0 V20\"/><path transform=\"translate(91.40 0)\" d=\"M10 15 A5 5 0 1 0 0 15 A5 5 0 1 0 10 15\"/><path transform=\"translate(104.60 0)\" d=\"M0.2 15 H10 A5 5 0 1 0 9.33 17.5\"/><path transform=\"translate(117.80 0)\" d=\"M8.6 11.6 C7.7 10.5 6.4 10 4.8 10 C2.5 10 1 11.1 1 12.6 C1 14.1 2.4 14.7 4.7 15.1 C7.5 15.5 9.2 16.2 9.2 17.6 C9.2 19.1 7.4 20 4.9 20 C3 20 1.4 19.4 0.4 18.3\"/><path transform=\"translate(130.20 0)\" d=\"M0 0 C2.7 4 4 8 4 12.5 C4 17 2.7 21 0 25\"/></g></svg>", "say": "do. do, does.", "num": "num/06.mp3", "file": "word/do-do-does.mp3"}, {"n": 7, "w": "have", "zh": "有", "spell": true, "pic": "<img src=\"../../img/have.png\" alt=\"\">", "glyph": "<svg class=\"\" viewBox=\"-3 -1.5 55.599999999999994 33\" data-w=\"55.60\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"#C0605A\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path transform=\"translate(0.00 0)\" d=\"M0 0 V20 M0 14 C0 11.3 2 10 5 10 C8 10 10 11.5 10 14 V20\"/><path transform=\"translate(13.20 0)\" d=\"M10 15 A5 5 0 1 0 0 15 A5 5 0 1 0 10 15 M10 10 V20\"/><path transform=\"translate(26.40 0)\" d=\"M0 10 L5 20 L10 10\"/><path transform=\"translate(39.60 0)\" d=\"M0.2 15 H10 A5 5 0 1 0 9.33 17.5\"/></g></svg>", "say": "have", "num": "num/07.mp3", "file": "word/have.mp3"}], "prev": "../20/", "next": "../22/"};
+const AUDIO = '../../audio/';
+const SPK = '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5c1.5 1 1.5 6 0 7M18.5 6c3 2.5 3 9.5 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+document.documentElement.style.setProperty('--c', D.color);
+document.documentElement.style.setProperty('--soft', D.soft);
+document.getElementById('gp').textContent = `Grade ${D.grade} · p.${D.page}`;
+document.getElementById('title').innerHTML = D.title_en.replace('&', '<span>&amp;</span>');
+document.getElementById('sub').textContent = D.title_zh;
+document.getElementById('prev').href = D.prev; document.getElementById('next').href = D.next;
+document.title = `景美英語單字本 · Grade ${D.grade} · p.${D.page}`;
+
+let slow = false, playing = false, runId = 0, voice = null, cur = null;
+const list = document.getElementById('list');
+function pickVoice(){ const vs = speechSynthesis.getVoices().filter(v => /en[-_]US/i.test(v.lang));
+  voice = vs.find(v => /Jenny|Aria|Samantha|Google US/i.test(v.name)) || vs[0] || null; }
+if ('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+
+function tts(text){ return new Promise(ok => {
+  if (!('speechSynthesis' in window)) return ok();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; if (voice) u.voice = voice;
+  u.rate = slow ? .6 : .9; u.onend = ok; u.onerror = ok; speechSynthesis.speak(u); }); }
+// 先放預錄 mp3；檔案不存在才退回瀏覽器語音
+function clip(file, text){ return new Promise(ok => {
+  const a = new Audio(AUDIO + (slow ? 'slow/' : '') + file); cur = a;
+  a.onended = ok; a.onerror = () => tts(text).then(ok);
+  a.play().catch(() => tts(text).then(ok)); }); }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function stopAll(){ runId++; playing = false; if (cur) { cur.pause(); cur = null; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  document.querySelectorAll('.card.on').forEach(c => c.classList.remove('on')); setBtn(); }
+function mark(i){ document.querySelectorAll('.card.on').forEach(c => c.classList.remove('on'));
+  if (i == null) return; const el = list.children[i]; el.classList.add('on'); el.scrollIntoView({behavior:'smooth', block:'center'}); }
+
+async function playItem(i, id, withNum){
+  const it = D.items[i]; mark(i);
+  if (withNum){ await clip(it.num, `Number ${it.n}`); if (id !== runId) return; await wait(250); }
+  await clip(it.file, it.say); if (id !== runId) return;
+  await wait(slow ? 1300 : 900);   // 留時間跟讀
+  await clip(it.file, it.say);
+}
+async function playAll(){
+  const id = ++runId; playing = true; setBtn();
+  await clip(D.intro, D.intro_text); await wait(600);
+  for (let i = 0; i < D.items.length && id === runId; i++){ await playItem(i, id, true); if (id !== runId) break; await wait(slow ? 1200 : 800); }
+  if (id === runId){ playing = false; mark(null); setBtn(); }
+}
+async function spellOut(i){
+  const it = D.items[i], id = ++runId, show = list.children[i].querySelector('.spell-show'); mark(i);
+  const w = it.w;
+  for (let k = 0; k < w.length && id === runId; k++){
+    if (!/[a-z]/i.test(w[k])) continue;
+    show.innerHTML = [...w].map((c, j) => j === k ? `<u>${c}</u>` : c).join('');
+    await tts(w[k].toUpperCase()); await wait(150);
+  }
+  if (id !== runId) return; show.textContent = w; await wait(250); await clip(it.file, it.say); mark(null);
+}
+function setBtn(){ document.querySelector('#all span').textContent = playing ? '停止' : '全部播放'; }
+
+D.items.forEach((it, i) => {
+  const c = document.createElement('div');
+  c.className = 'card ' + (it.spell ? 'spell' : 'read');
+  c.innerHTML = `<span class="num">${it.n}</span><div class="pic">${it.pic}</div>
+    <div class="txt"><div class="glyph" aria-label="${it.w}">${it.glyph}</div><div class="zh">${it.zh}</div>
+    ${it.spell ? `<button class="letters">🔤 拼給我聽</button><div class="spell-show"></div>` : ''}</div>
+    <div class="spk">${SPK}</div>
+    <span class="badge ${it.spell ? 'b-spell' : 'b-read'}">${it.spell ? '拼' : '讀'}</span>`;
+  c.onclick = () => { stopAll(); const id = ++runId; playItem(i, id, false).then(() => { if (id === runId) mark(null); }); };
+  if (it.spell) c.querySelector('.letters').onclick = e => { e.stopPropagation(); stopAll(); spellOut(i); };
+  list.appendChild(c);
+});
+document.getElementById('all').onclick = () => { if (playing) stopAll(); else { stopAll(); playAll(); } };
+const spd = document.getElementById('spd');
+spd.onclick = () => { slow = !slow; spd.classList.toggle('slow', slow); spd.textContent = slow ? '🐢 慢速中' : '🐢 慢速'; };
+</script>
+</body>
+</html>
